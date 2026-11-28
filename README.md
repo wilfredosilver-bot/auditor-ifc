@@ -19,7 +19,7 @@ Auditor IFC es una aplicación web estática para coordinadores BIM. Lee archivo
 - Carga por botón o arrastrando un archivo `.ifc`.
 - Resumen con nombre de proyecto, esquema IFC y total de elementos reconocidos.
 - Tabla de elementos por categoría y nivel IFC.
-- Observaciones por elemento: sin nivel, sin nombre, sin material o sin conjuntos de propiedades.
+- Observaciones por elemento: sin nivel, sin nombre, sin material, material sin nombre o sin conjuntos de propiedades.
 - Filtros combinables por nivel y por tipo de observación; el contador indica los elementos visibles.
 - Indicador de calidad con el porcentaje de elementos sin observaciones: verde desde 90 %, amarillo entre 70 % y 89 %, y rojo por debajo de 70 %.
 - Exportación CSV de las observaciones visibles, con separador punto y coma y codificación UTF-8 con BOM para Excel en español.

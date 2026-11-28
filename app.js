@@ -10,7 +10,7 @@
   $('level-filter').addEventListener('change', renderIssues);
   $('issue-filter').addEventListener('change', renderIssues);
   $('export-csv').addEventListener('click', exportCsv);
-  const categories = ['IFCWALL','IFCWALLSTANDARDCASE','IFCSLAB','IFCCOLUMN','IFCBEAM','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCSTAIRFLIGHT','IFCROOF','IFCFOOTING','IFCMEMBER','IFCPLATE','IFCCURTAINWALL','IFCRAILING','IFCFURNISHINGELEMENT','IFCBUILDINGELEMENTPROXY','IFCBUILDINGELEMENTPART','IFCCOVERING','IFCPILE','IFCCHIMNEY','IFCCHIMNEYSEGMENT','IFCDISCRETEACCESSORY','IFCDISTRIBUTIONELEMENT','IFCELEMENTASSEMBLY','IFCENERGYCONVERSIONDEVICE','IFCFASTENER','IFCMECHANICALFASTENER','IFCOPENINGELEMENT','IFCPROJECTIONELEMENT','IFCSHADINGDEVICE','IFCTRANSPORTELEMENT','IFCVIRTUALELEMENT','IFCANNOTATION','IFCSPACE','IFCFLOWSEGMENT','IFCFLOWFITTING','IFCFLOWCONTROLLER','IFCFLOWTERMINAL','IFCFLOWMOVINGDEVICE','IFCFLOWSTORAGEDEVICE','IFCFLOWTREATMENTDEVICE','IFCDUCTSEGMENT','IFCDUCTFITTING','IFCPIPESEGMENT','IFCPIPEFITTING','IFCCABLECARRIERSEGMENT','IFCCABLECARRIERFITTING','IFCELECTRICDISTRIBUTIONBOARD','IFCLIGHTFIXTURE','IFCSANITARYTERMINAL','IFCVALVE','IFCPUMP','IFCFAN','IFCCHILLER','IFCBOILER','IFCUNITARYEQUIPMENT','IFCANNOTATION'];
+  const categories = ['IFCWALL','IFCWALLSTANDARDCASE','IFCSLAB','IFCCOLUMN','IFCBEAM','IFCDOOR','IFCWINDOW','IFCSTAIR','IFCSTAIRFLIGHT','IFCROOF','IFCFOOTING','IFCMEMBER','IFCPLATE','IFCCURTAINWALL','IFCRAILING','IFCFURNISHINGELEMENT','IFCBUILDINGELEMENTPROXY','IFCBUILDINGELEMENTPART','IFCCOVERING','IFCPILE','IFCCHIMNEY','IFCCHIMNEYSEGMENT','IFCDISCRETEACCESSORY','IFCDISTRIBUTIONELEMENT','IFCELEMENTASSEMBLY','IFCENERGYCONVERSIONDEVICE','IFCFASTENER','IFCMECHANICALFASTENER','IFCPROJECTIONELEMENT','IFCSHADINGDEVICE','IFCTRANSPORTELEMENT','IFCVIRTUALELEMENT','IFCANNOTATION','IFCSPACE','IFCFLOWSEGMENT','IFCFLOWFITTING','IFCFLOWCONTROLLER','IFCFLOWTERMINAL','IFCFLOWMOVINGDEVICE','IFCFLOWSTORAGEDEVICE','IFCFLOWTREATMENTDEVICE','IFCDUCTSEGMENT','IFCDUCTFITTING','IFCPIPESEGMENT','IFCPIPEFITTING','IFCCABLECARRIERSEGMENT','IFCCABLECARRIERFITTING','IFCELECTRICDISTRIBUTIONBOARD','IFCLIGHTFIXTURE','IFCSANITARYTERMINAL','IFCVALVE','IFCPUMP','IFCFAN','IFCCHILLER','IFCBOILER','IFCUNITARYEQUIPMENT'];
   const labels = {IFCWALL:'IfcWall',IFCWALLSTANDARDCASE:'IfcWallStandardCase',IFCSLAB:'IfcSlab',IFCCOLUMN:'IfcColumn',IFCBEAM:'IfcBeam',IFCDOOR:'IfcDoor',IFCWINDOW:'IfcWindow',IFCSTAIR:'IfcStair',IFCSTAIRFLIGHT:'IfcStairFlight',IFCROOF:'IfcRoof',IFCFOOTING:'IfcFooting',IFCMEMBER:'IfcMember',IFCPLATE:'IfcPlate',IFCCURTAINWALL:'IfcCurtainWall',IFCRAILING:'IfcRailing',IFCFURNISHINGELEMENT:'IfcFurnishingElement',IFCBUILDINGELEMENTPROXY:'IfcBuildingElementProxy',IFCBUILDINGELEMENTPART:'IfcBuildingElementPart',IFCCOVERING:'IfcCovering',IFCPILE:'IfcPile',IFCSPACE:'IfcSpace',IFCFLOWTERMINAL:'IfcFlowTerminal',IFCFLOWSEGMENT:'IfcFlowSegment',IFCFLOWFITTING:'IfcFlowFitting',IFCFLOWCONTROLLER:'IfcFlowController',IFCFLOWMOVINGDEVICE:'IfcFlowMovingDevice',IFCFLOWSTORAGEDEVICE:'IfcFlowStorageDevice',IFCFLOWTREATMENTDEVICE:'IfcFlowTreatmentDevice',IFCDUCTSEGMENT:'IfcDuctSegment',IFCDUCTFITTING:'IfcDuctFitting',IFCPIPESEGMENT:'IfcPipeSegment',IFCPIPEFITTING:'IfcPipeFitting',IFCELECTRICDISTRIBUTIONBOARD:'IfcElectricDistributionBoard',IFCLIGHTFIXTURE:'IfcLightFixture',IFCSANITARYTERMINAL:'IfcSanitaryTerminal',IFCCABLECARRIERSEGMENT:'IfcCableCarrierSegment',IFCCABLECARRIERFITTING:'IfcCableCarrierFitting',IFCVALVE:'IfcValve',IFCPUMP:'IfcPump',IFCFAN:'IfcFan',IFCCHILLER:'IfcChiller',IFCBOILER:'IfcBoiler',IFCUNITARYEQUIPMENT:'IfcUnitaryEquipment'};
 
   function showMessage(text, kind='error') { message.textContent=text; message.className=`message ${kind}`; message.hidden=false; }
@@ -40,6 +40,7 @@
     if (Array.isArray(value?.value)) return value.value;
     return [];
   }
+  function referenceId(value) { const id=value?.value??value;return Number.isInteger(id)?id:null; }
   function safeName(v, fallback='Sin nombre') { return valueOf(v).trim() || fallback; }
   async function runAudit() {
     if(!selectedFile) { showMessage('Selecciona un archivo IFC antes de iniciar la auditoría.'); return; }
@@ -70,19 +71,41 @@
     const storeyName=new Map(storeys.map(x=>[x.id,safeName(x.line.Name,'Nivel sin nombre')]));
     const contained=new Map();
     for(const {line} of rows(findType('IFCRELCONTAINEDINSPATIALSTRUCTURE'))){const sid=line.RelatingStructure?.value;const refs=asArray(line.RelatedElements);for(const r of refs)contained.set(r.value,sid);}
-    const materialSet=new Set();
-    for(const {line} of rows(findType('IFCRELASSOCIATESMATERIAL')))for(const r of asArray(line.RelatedObjects))materialSet.add(r.value);
+    const parentOf=new Map();
+    for(const {line} of rows(findType('IFCRELAGGREGATES'))){const parent=line.RelatingObject?.value;for(const child of asArray(line.RelatedObjects))parentOf.set(child.value,parent);}
+    const typeOf=new Map();
+    for(const {line} of rows(findType('IFCRELDEFINESBYTYPE'))){const typeId=line.RelatingType?.value;for(const element of asArray(line.RelatedObjects))typeOf.set(element.value,typeId);}
+    const materialAssignments=new Map();
+    const addMaterials=(map,id,refs)=>{if(!id)return;let set=map.get(id);if(!set){set=new Set();map.set(id,set);}for(const ref of refs)if(ref)set.add(ref);};
+    for(const {line} of rows(findType('IFCRELASSOCIATESMATERIAL'))){const materialId=referenceId(line.RelatingMaterial);for(const element of asArray(line.RelatedObjects))addMaterials(materialAssignments,referenceId(element),[materialId]);}
+    const effectiveMaterials=new Map();
+    for(const [id,refs] of materialAssignments)addMaterials(effectiveMaterials,id,refs);
+    for(const [id,typeId] of typeOf)addMaterials(effectiveMaterials,id,materialAssignments.get(typeId)||[]);
+    for(const [id,refs] of [...effectiveMaterials]){let parent=parentOf.get(id);const seen=new Set();while(parent&&!seen.has(parent)){seen.add(parent);addMaterials(effectiveMaterials,parent,refs);parent=parentOf.get(parent);}}
     const psetSet=new Set();
     for(const {line} of rows(findType('IFCRELDEFINESBYPROPERTIES')))for(const r of asArray(line.RelatedObjects))psetSet.add(r.value);
+    const hasPropertiesOnType=(id)=>{const typeId=typeOf.get(id);if(!typeId)return false;if(psetSet.has(typeId))return true;try{return asArray(api.GetLine(model,typeId)?.HasPropertySets).length>0;}catch{return false;}};
+    const materialNameCache=new Map();
+    const materialNamesFor=(materialId)=>{
+      if(materialNameCache.has(materialId))return materialNameCache.get(materialId);
+      const names=[];const seen=new Set();
+      const collect=(id)=>{if(!id||seen.has(id))return;seen.add(id);let line;try{line=api.GetLine(model,id);}catch{return;}let typeName='';try{typeName=api.GetNameFromTypeCode(line?.type)||'';}catch{}
+        if(String(typeName).toUpperCase()==='IFCMATERIAL'){names.push(safeName(line.Name,''));return;}
+        const findRefs=(value)=>{const found=[];const walk=(item)=>{if(Array.isArray(item)){for(const child of item)walk(child);return;}if(item&&typeof item==='object'){if(Number.isInteger(item.value)&&item.type===5){found.push(item.value);return;}for(const child of Object.values(item))walk(child);}};walk(value);return found;};
+        for(const value of Object.values(line||{}))for(const childId of findRefs(value)){let childName='';try{childName=api.GetNameFromTypeCode(api.GetLine(model,childId)?.type)||'';}catch{}if(String(childName).toUpperCase().startsWith('IFCMATERIAL'))collect(childId);}
+      };
+      collect(materialId);materialNameCache.set(materialId,names);return names;
+    };
     const elements=[];
     for(const category of categories){const type=findType(category);if(type==null)continue;const label=labels[category]||`Ifc${category.slice(3).toLowerCase()}`;for(const item of rows(type))elements.push({...item,category:label});}
     const unique=new Map(elements.map(e=>[e.id,e])); const all=[...unique.values()];
-    for(const element of all) element.level=storeyName.get(contained.get(element.id))||'Sin nivel asignado';
-    const observations=all.map(({id,line,category,level})=>{const missing=[];if(level==='Sin nivel asignado')missing.push('Sin nivel asignado');if(!safeName(line.Name,''))missing.push('Sin nombre');if(!materialSet.has(id))missing.push('Sin material');if(!psetSet.has(id))missing.push('Sin conjuntos de propiedades');return {id,name:safeName(line.Name,category),category,level,missing};}).filter(e=>e.missing.length);
+    for(const element of all) element.level=resolveLevel(element.id,contained,parentOf,storeyName);
+    const observations=all.map(({id,line,category,level})=>{const missing=[];if(level==='Sin nivel asignado')missing.push('Sin nivel asignado');if(!safeName(line.Name,''))missing.push('Sin nombre');const assignedMaterials=[...(effectiveMaterials.get(id)||[])];if(!assignedMaterials.length)missing.push('Sin material');else{const names=assignedMaterials.flatMap(materialNamesFor);if(names.length&&names.every(name=>!name.trim()||name.trim().toLowerCase()==='<unnamed>'))missing.push('Material sin nombre');}if(!psetSet.has(id)&&!hasPropertiesOnType(id))missing.push('Sin conjuntos de propiedades');return {id,name:safeName(line.Name,category),category,level,missing};}).filter(e=>e.missing.length);
     const groups=new Map(); for(const e of all){const key=`${e.category}\u0000${e.level}`;groups.set(key,(groups.get(key)||0)+1);}
     const schemaMatch=headerText.match(/FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i); const schema=schemaMatch?.[1]||'No identificado';
     return {project:projects.length?safeName(projects[0].line.Name,filename):filename,schema,total:all.length,groups:[...groups].map(([key,count])=>{const [category,level]=key.split('\u0000');return{category,level,count};}).sort((a,b)=>a.category.localeCompare(b.category)||a.level.localeCompare(b.level)),observations};
   }
+  function resolveLevel(id,contained,parentOf,storeyName){let current=id;const seen=new Set();while(current&&!seen.has(current)){seen.add(current);const container=contained.get(current);if(storeyName.has(container))return storeyName.get(container);current=parentOf.get(current);}return 'Sin nivel asignado';}
   function render(data) {
     $('summary').innerHTML=[['Proyecto',data.project],['Esquema IFC',data.schema],['Total de elementos',data.total]].map(([label,value])=>`<div class="summary-card"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(String(value))}</div></div>`).join('');
     const reviewed=data.total-data.observations.length; const score=data.total?Math.round(reviewed/data.total*100):100; const qualityClass=score>=90?'good':score>=70?'medium':'low';
