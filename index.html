@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d2b">
+  <title>Auditor IFC | Revisión de modelo BIM</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/web-ifc@0.0.78/web-ifc-api-iife.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">A</span><span>Auditor <b>IFC</b></span></a><span class="top-note">Herramienta local para coordinación BIM</span></header>
+  <main class="shell">
+    <section class="intro"><p class="eyebrow">CONTROL DE CALIDAD · OPENBIM</p><h1>Encuentra lo que falta<br>en tu modelo.</h1><p class="lead">Revisa niveles, nombres, materiales y conjuntos de propiedades de tu archivo IFC, directamente en tu navegador.</p></section>
+    <section class="upload-card" aria-labelledby="upload-title">
+      <div class="section-heading"><div><span class="step">01</span><h2 id="upload-title">Carga tu modelo IFC</h2></div><span class="privacy"><i></i> El archivo no sale de tu dispositivo</span></div>
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo IFC">
+        <input id="file-input" type="file" accept=".ifc" hidden>
+        <div class="file-icon">⇧</div><div class="drop-copy"><strong>Arrastra tu archivo aquí</strong><span>o <button id="browse" class="text-button" type="button">selecciónalo desde tu equipo</button></span></div><span class="file-type">.IFC</span>
+      </div>
+      <div class="upload-footer"><div id="file-status" class="file-status">Ningún archivo seleccionado <span>·</span> IFC2X3 / IFC4</div><button id="audit-button" class="primary" type="button" disabled>Auditar modelo <span>→</span></button></div>
+      <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+    </section>
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="results-title"><div><span class="step">02</span><h2>Resultado de auditoría</h2></div><button id="new-audit" class="secondary" type="button">Auditar otro modelo</button></div>
+      <div id="summary" class="summary-grid"></div>
+      <div id="quality" class="quality-card"></div>
+      <section class="panel"><div class="panel-head"><div><h3>Elementos por categoría y nivel</h3><p>Distribución de elementos contenidos en cada nivel del edificio.</p></div><span id="category-count" class="count-badge"></span></div><div class="table-wrap"><table id="category-table"><thead><tr><th>Categoría</th><th>Nivel</th><th>Cantidad</th></tr></thead><tbody></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><div><h3>Observaciones</h3><p>Elementos que requieren completar información.</p></div><div class="observation-actions"><button id="export-csv" class="secondary" type="button">Exportar CSV ↓</button><span id="issue-count" class="count-badge warning"></span></div></div><div class="filters"><label>Nivel<select id="level-filter"><option value="">Todos los niveles</option></select></label><label>Tipo de observación<select id="issue-filter"><option value="">Todas las observaciones</option><option value="Sin nivel asignado">Sin nivel asignado</option><option value="Sin nombre">Sin nombre</option><option value="Sin material">Sin material</option><option value="Sin conjuntos de propiedades">Sin conjuntos de propiedades</option></select></label></div><div id="issues" class="issues"></div></section>
+    </section>
+    <footer>Auditor IFC <span>·</span> La auditoría se procesa en este navegador con web-ifc.</footer>
+  </main>
+</body>
+</html>
