@@ -1,5 +1,17 @@
 # Auditor IFC
 
+## Demo en línea
+
+Prueba Auditor IFC en [https://wilfredosilver-bot.github.io/auditor-ifc/](https://wilfredosilver-bot.github.io/auditor-ifc/).
+
+## Datos de ejemplo
+
+La carpeta `datos` contiene tres archivos para probar la carga y la auditoría:
+
+- `ejemplo-auditoria.ifc`: modelo IFC4 ficticio con 12 elementos en dos niveles. Incluye cuatro elementos con errores intencionales: el muro `W-02` (ID 21) no tiene nombre; la losa de cimentación (ID 22) no tiene material; la columna `C-01` (ID 23) no tiene conjunto de propiedades; y la viga (ID 31) no tiene nivel asignado ni conjunto de propiedades. Úsalo para comprobar el resumen, la tabla por nivel, las observaciones, los filtros y la exportación CSV.
+- `archivo-invalido.ifc`: texto que no contiene un modelo IFC legible. Úsalo para verificar el mensaje de error al procesar un archivo corrupto o ilegible.
+- `prueba-extension-incorrecta.txt`: archivo de texto con extensión distinta de `.ifc`. Úsalo para comprobar que la app rechaza la extensión antes de intentar leer el contenido.
+
 Auditor IFC es una aplicación web estática para coordinadores BIM. Lee archivos IFC en el navegador y muestra un resumen del proyecto, elementos por categoría y nivel, y observaciones de información faltante. El archivo se procesa localmente en el navegador; no hay backend ni claves de API.
 
 ## Funciones
